@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件与图片展示</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            display: flex;
+            width: 95%;
+            max-width: 1600px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-section {
+            flex: 1;
+            background-color: #fff;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .image-section {
+            flex: 1;
+            background-color: #f9f9f9;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+
+        h2 {
+            color: #666;
+            margin-top: 20px;
+        }
+
+        p {
+            line-height: 1.6;
+            color: #444;
+            margin: 10px 0;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-section">
+            <h1>文件与图片展示</h1>
+            <div>
+                <h2>准备信息</h2>
+                <p>{{ data.start_message }}</p>
+            </div>
+            <div>
+                <h2>GPS 坐标</h2>
+                <p>{{ data.gps }}</p>
+            </div>
+            <div>
+                <h2>全局避障指令</h2>
+                <p>{{ data.local_obstacle }}</p>
+            </div>
+            <div>
+                <h2>局部避障指令</h2>
+                <p>{{ data.global_obstacle }}</p>
+            </div>
+        </div>
+        <div class="image-section">
+            <h2>相关图片</h2>
+            <img src="{{ data.image }}" alt="图片加载失败">
+        </div>
+    </div>
+</body>
+</html>

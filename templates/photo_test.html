@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSeek照片测试模式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .upload-section, .results-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .file-upload {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            display: block;
+            transition: background 0.3s;
+        }
+
+        .file-upload-btn:hover {
+            background: #2980b9;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #219a52;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+        }
+
+        .btn-warning:hover {
+            background: #d35400;
+        }
+
+        .results-container {
+            max-height: 500px;
+            overflow-y: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .analysis-result {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e8f4fd;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .obstacle-item {
+            background: #fde8e8;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 3px solid #e74c3c;
+        }
+
+        .guide-item {
+            background: #e8fde8;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 3px solid #27ae60;
+        }
+
+        .warning-item {
+            background: #fdf3e8;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 3px solid #f39c12;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #ddd;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 15px;
+            background: white;
+            border-radius: 0 5px 5px 5px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📷 DeepSeek照片测试模式</h1>
+            <p>上传照片测试AI视觉导航功能 - 无需摄像头</p>
+        </div>
+
+        <div class="content">
+            <!-- 上传区域 -->
+            <div class="upload-section">
+                <h2 class="section-title">上传照片</h2>
+
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab('single')">单张照片</div>
+                        <div class="tab" onclick="switchTab('batch')">批量上传</div>
+                    </div>
+
+                    <!-- 单张上传 -->
+                    <div id="single-tab" class="tab-content active">
+                        <div class="form-group">
+                            <label>选择照片</label>
+                            <div class="file-upload">
+                                <div class="file-upload-btn">选择照片文件</div>
+                                <input type="file" id="singleFile" accept="image/*">
+                            </div>
+                            <img id="singlePreview" class="image-preview" alt="预览">
+                        </div>
+
+                        <div class="form-group">
+                            <label>模拟当前位置</label>
+                            <input type="text" id="currentLocation" placeholder="例如：信息工程学院门口" value="测试位置">
+                        </div>
+
+                        <div class="form-group">
+                            <label>模拟目的地</label>
+                            <input type="text" id="destination" placeholder="例如：图书馆" value="测试目的地">
+                        </div>
+
+                        <button class="btn" onclick="analyzeSinglePhoto()">开始分析照片</button>
+                    </div>
+
+                    <!-- 批量上传 -->
+                    <div id="batch-tab" class="tab-content">
+                        <div class="form-group">
+                            <label>选择多张照片</label>
+                            <div class="file-upload">
+                                <div class="file-upload-btn">选择多张照片文件</div>
+                                <input type="file" id="batchFiles" accept="image/*" multiple>
+                            </div>
+                            <div id="batchPreviews"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>模拟当前位置</label>
+                            <input type="text" id="batchCurrentLocation" placeholder="例如：信息工程学院门口" value="测试位置">
+                        </div>
+
+                        <div class="form-group">
+                            <label>模拟目的地</label>
+                            <input type="text" id="batchDestination" placeholder="例如：图书馆" value="测试目的地">
+                        </div>
+
+                        <button class="btn" onclick="analyzeBatchPhotos()">批量分析照片</button>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>AI正在分析照片，请稍候...</p>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-warning" onclick="clearData()">清空测试数据</button>
+                </div>
+            </div>
+
+            <!-- 结果区域 -->
+            <div class="results-section">
+                <h2 class="section-title">分析结果</h2>
+
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchResultTab('current')">当前结果</div>
+                        <div class="tab" onclick="switchResultTab('history')">历史记录</div>
+                    </div>
+
+                    <!-- 当前结果 -->
+                    <div id="current-result" class="tab-content active">
+                        <div class="results-container" id="resultsContainer">
+                            <p id="noResults">暂无分析结果，请先上传照片进行分析。</p>
+                        </div>
+                    </div>
+
+                    <!-- 历史记录 -->
+                    <div id="history-result" class="tab-content">
+                        <div class="results-container" id="historyContainer">
+                            <p>正在加载历史记录...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <button class="btn" onclick="speakResult()">语音播报结果</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 标签切换
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            if (tab === 'single') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('single-tab').classList.add('active');
+            } else {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('batch-tab').classList.add('active');
+            }
+        }
+
+        function switchResultTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            if (tab === 'current') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('current-result').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('history-result').classList.add('active');
+                loadHistory();
+            }
+        }
+
+        // 图片预览
+        document.getElementById('singleFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('singlePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('batchFiles').addEventListener('change', function(e) {
+            const files = e.target.files;
+            const container = document.getElementById('batchPreviews');
+            container.innerHTML = '';
+
+            for (let file of files) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'image-preview';
+                    img.style.maxWidth = '100px';
+                    img.style.margin = '5px';
+                    container.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 分析单张照片
+        async function analyzeSinglePhoto() {
+            const fileInput = document.getElementById('singleFile');
+            const currentLocation = document.getElementById('currentLocation').value;
+            const destination = document.getElementById('destination').value;
+
+            if (!fileInput.files[0]) {
+                alert('请选择一张照片');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('current_location', currentLocation);
+            formData.append('destination', destination);
+
+            await performAnalysis('/upload', formData);
+        }
+
+        // 批量分析照片
+        async function analyzeBatchPhotos() {
+            const fileInput = document.getElementById('batchFiles');
+            const currentLocation = document.getElementById('batchCurrentLocation').value;
+            const destination = document.getElementById('batchDestination').value;
+
+            if (!fileInput.files.length) {
+                alert('请选择至少一张照片');
+                return;
+            }
+
+            const formData = new FormData();
+            for (let file of fileInput.files) {
+                formData.append('files', file);
+            }
+            formData.append('current_location', currentLocation);
+            formData.append('destination', destination);
+
+            await performAnalysis('/batch_upload', formData);
+        }
+
+        // 执行分析
+        async function performAnalysis(url, formData) {
+            const loading = document.getElementById('loading');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    resultsContainer.innerHTML = `<div class="analysis-result" style="border-left-color: #e74c3c;">
+                        <h3>分析失败</h3>
+                        <p>错误: ${result.error}</p>
+                    </div>`;
+                }
+            } catch (error) {
+                resultsContainer.innerHTML = `<div class="analysis-result" style="border-left-color: #e74c3c;">
+                    <h3>请求失败</h3>
+                    <p>错误: ${error.message}</p>
+                </div>`;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // 显示结果
+        function displayResults(result) {
+            const container = document.getElementById('resultsContainer');
+
+            if (result.individual_results) {
+                // 批量结果
+                let html = `<h3>批量分析结果 (${result.total_images}张照片)</h3>`;
+
+                result.individual_results.forEach((item, index) => {
+                    html += createResultHTML(item.result, index + 1);
+                });
+
+                // 添加摘要
+                html += `<div class="analysis-result">
+                    <h3>分析摘要</h3>
+                    <p>成功分析: ${result.summary.successful_analyses}/${result.summary.total_images} (${result.summary.success_rate.toFixed(1)}%)</p>
+                    <p>障碍物统计: ${JSON.stringify(result.summary.obstacle_statistics)}</p>
+                </div>`;
+
+                container.innerHTML = html;
+            } else {
+                // 单张结果
+                container.innerHTML = createResultHTML(result);
+            }
+        }
+
+        function createResultHTML(result, index = 1) {
+            if (!result.success) {
+                return `<div class="analysis-result" style="border-left-color: #e74c3c;">
+                    <h3>${index ? `图片 ${index}` : '分析失败'}</h3>
+                    <p>错误: ${result.error}</p>
+                </div>`;
+            }
+
+            let html = `<div class="analysis-result">
+                <h3>${index ? `图片 ${index} 分析结果` : '环境分析结果'}</h3>
+                <p><strong>环境描述:</strong> ${result.analysis}</p>`;
+
+            if (result.obstacles && result.obstacles.length > 0) {
+                html += `<div style="margin-top: 15px;">
+                    <strong>检测到的障碍物:</strong>`;
+                result.obstacles.forEach(obs => {
+                    html += `<div class="obstacle-item">${obs.type}: ${obs.description}</div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (result.navigation_guide && result.navigation_guide.length > 0) {
+                html += `<div style="margin-top: 15px;">
+                    <strong>导航建议:</strong>`;
+                result.navigation_guide.forEach(guide => {
+                    html += `<div class="guide-item">${guide}</div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (result.safety_warnings && result.safety_warnings.length > 0) {
+                html += `<div style="margin-top: 15px;">
+                    <strong>安全警告:</strong>`;
+                result.safety_warnings.forEach(warning => {
+                    html += `<div class="warning-item">${warning}</div>`;
+                });
+                html += `</div>`;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        // 加载历史记录
+        async function loadHistory() {
+            const container = document.getElementById('historyContainer');
+
+            try {
+                const response = await fetch('/test_results');
+                const result = await response.json();
+
+                if (result.success) {
+                    if (result.results.length === 0) {
+                        container.innerHTML = '<p>暂无历史记录</p>';
+                        return;
+                    }
+
+                    let html = '';
+                    result.results.forEach(item => {
+                        const date = new Date(item.modified * 1000).toLocaleString();
+                        html += `<div class="analysis-result">
+                            <h4>${item.filename}</h4>
+                            <p>大小: ${(item.size / 1024).toFixed(1)} KB</p>
+                            <p>修改时间: ${date}</p>
+                            <button class="btn" onclick="viewResult('${item.filename}')" style="padding: 5px 10px; font-size: 14px;">查看详情</button>
+                        </div>`;
+                    });
+
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = `<p>加载失败: ${result.error}</p>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<p>加载失败: ${error.message}</p>`;
+            }
+        }
+
+        // 查看历史结果详情
+        async function viewResult(filename) {
+            try {
+                const response = await fetch(`/view_result/${filename}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.content);
+                } else {
+                    alert('加载失败: ' + result.error);
+                }
+            } catch (error) {
+                alert('请求失败: ' + error.message);
+            }
+        }
+
+        // 清空数据
+        async function clearData() {
+            if (!confirm('确定要清空所有测试数据吗？此操作不可撤销。')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/clear_data', {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('测试数据已清空');
+                    document.getElementById('resultsContainer').innerHTML = '<p>暂无分析结果，请先上传照片进行分析。</p>';
+                    loadHistory();
+                } else {
+                    alert('清空失败: ' + result.error);
+                }
+            } catch (error) {
+                alert('请求失败: ' + error.message);
+            }
+        }
+
+        // 语音播报
+        async function speakResult() {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const text = resultsContainer.innerText;
+
+            if (text.includes('暂无分析结果')) {
+                alert('没有可播报的结果');
+                return;
+            }
+
+            try {
+                const response = await fetch('/speak', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: text.substring(0, 500) // 限制长度
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    alert('语音播报失败: ' + result.error);
+                }
+            } catch (error) {
+                alert('请求失败: ' + error.message);
+            }
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DeepSeek照片测试模式已加载');
+        });
+    </script>
+</body>
+</html>
